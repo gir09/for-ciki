@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Untuk Kamu</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #8b6f5a, #f3e9dc);
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* kartu utama */
+.card {
+  position: relative;
+  background: rgba(255,255,255,0.95);
+  padding: 34px;
+  border-radius: 20px;
+  width: 340px;
+  text-align: center;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+/* bunga sudut */
+.card::before {
+  content: "🌸";
+  position: absolute;
+  top: -10px;
+  right: -10px;
+}
+
+.card::after {
+  content: "🌼";
+  position: absolute;
+  bottom: -10px;
+  left: -10px;
+}
+
+.hidden { display: none; }
+
+button {
+  background: #9c7b65;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  margin-top: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+textarea {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  min-height: 120px;
+  resize: none;
+}
+
+input[type="text"]{
+  width:100%;
+  margin-top:10px;
+  padding:10px;
+  border-radius:8px;
+  border:1px solid #ddd;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HALAMAN 1 -->
+<div class="card" id="page1">
+<h2 contenteditable="true">Nama Dia</h2>
+<p contenteditable="true">Klik teks ini untuk mengedit</p>
+<button onclick="go(2)">Lanjut</button>
+</div>
+
+<!-- HALAMAN 2 -->
+<div class="card hidden" id="page2">
+<h3 contenteditable="true">Pesan Untuk Kamu</h3>
+<textarea class="autosize" placeholder="Tulis pesan panjang"></textarea>
+<button onclick="go(1)">Kembali</button>
+<button onclick="go(3)">Lanjut</button>
+</div>
+
+<!-- HALAMAN 3 (LINK GOOGLE DRIVE) -->
+<div class="card hidden" id="page3">
+<h3 contenteditable="true">File Untuk Kamu</h3>
+
+<input type="text" id="fileLink" placeholder="Tempel link Google Drive di sini">
+<br>
+<button onclick="openSavedLink()">Buka File</button>
+<div id="fileStatus"></div>
+
+<button onclick="go(2)">Kembali</button>
+<button onclick="go(4)">Lanjut</button>
+</div>
+
+<!-- HALAMAN 4 -->
+<div class="card hidden" id="page4">
+<h3 contenteditable="true">Pesan Terakhir</h3>
+<textarea class="autosize" placeholder="Tambahkan kata-kata kamu"></textarea>
+<button onclick="go(3)">Kembali</button>
+</div>
+
+<script>
+function go(p){
+  document.querySelectorAll(".card").forEach(c=>c.classList.add("hidden"));
+  document.getElementById("page"+p).classList.remove("hidden");
+}
+
+/* AUTO RESIZE TEXTAREA */
+function autoResize(el){
+  el.style.height = "auto";
+  el.style.height = el.scrollHeight + "px";
+}
+
+document.querySelectorAll(".autosize").forEach(el=>{
+  el.addEventListener("input", ()=>autoResize(el));
+});
+
+/* AUTO SAVE TEKS */
+const editables = document.querySelectorAll("[contenteditable=true]");
+editables.forEach((el,i)=>{
+  const key="text_"+i;
+  const saved=localStorage.getItem(key);
+  if(saved) el.innerHTML=saved;
+  el.addEventListener("input",()=>localStorage.setItem(key,el.innerHTML));
+});
+
+document.querySelectorAll(".autosize").forEach((el,i)=>{
+  const key="textarea_"+i;
+  const saved=localStorage.getItem(key);
+  if(saved){
+    el.value=saved;
+    autoResize(el);
+  }
+  el.addEventListener("input",()=>{
+    localStorage.setItem(key,el.value);
+    autoResize(el);
+  });
+});
+
+/* AUTO SAVE LINK */
+const fileLink = document.getElementById("fileLink");
+const fileStatus = document.getElementById("fileStatus");
+
+const savedLink = localStorage.getItem("savedLink");
+if(savedLink){
+  fileLink.value = savedLink;
+  fileStatus.innerText = "Link tersimpan ✔";
+}
+
+fileLink.addEventListener("input", function(){
+  localStorage.setItem("savedLink", this.value);
+  fileStatus.innerText = "Link tersimpan ✔";
+});
+
+function openSavedLink(){
+  const link = localStorage.getItem("savedLink");
+  if(link) window.open(link, "_blank");
+  else alert("Masukkan link dulu ya");
+}
+</script>
+
+</body>
+</html>
